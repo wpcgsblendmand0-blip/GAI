@@ -46,16 +46,15 @@ jobs:
           set -euo pipefail
           xcodebuild -project GAI.xcodeproj -list
 
-      - name: Build Application for iOS Device (Unsigned)
+      - name: Archive Application for iOS Device (Unsigned)
         run: |
           set -euo pipefail
           set -x
-          xcodebuild build \
-            -project GAI.xcodeproj \
-            -scheme GAI \
+          xcodebuild -scheme GAI \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath derived_data \
+            -archivePath GAI.xcarchive \
+            archive \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -66,12 +65,12 @@ jobs:
             GCC_TREAT_WARNINGS_AS_ERRORS=NO \
             SWIFT_SUPPRESS_WARNINGS=YES
 
-      - name: Package Unsigned IPA
+      - name: Package IPA from Archive
         run: |
           set -euo pipefail
-          APP_PATH=$(find derived_data/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          APP_PATH=$(find GAI.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
           if [ -z "$APP_PATH" ]; then
-            echo "::error::No .app bundle found in Release-iphoneos"
+            echo "::error::No .app bundle found in archive"
             exit 1
           fi
           echo "Found app at: $APP_PATH"
