@@ -1410,14 +1410,14 @@ public final class WhisperEngine: ObservableObject {
 // MARK: =====================================================================
 
 @MainActor
-public struct RLNMemoryRecord: Codable, Identifiable {
+public struct RLNMemoryRecord: Codable, Identifiable, Sendable {
     public let id: UUID
     public let timestamp: Date
     public let category: String
     public let summary: String
     public let keywords: [String]
     
-    public init(id: UUID = UUID(), timestamp: Date = Date(), category: String, summary: String, keywords: [String] = []) {
+    public nonisolated init(id: UUID = UUID(), timestamp: Date = Date(), category: String, summary: String, keywords: [String] = []) {
         self.id = id
         self.timestamp = timestamp
         self.category = category
@@ -1562,7 +1562,7 @@ public final class PersonalizationStore: ObservableObject {
     public func resetPersonalizationMemory(vault: MemoryVault) {
         memoryRecords.removeAll()
         saveRLNMasterFile()
-        vault.clearVault()
+        vault.clearAllMemory()
         // Reset to default creator acknowledgment
         recordMemoryItem(summary: "Created by \(creatorName). Personal AI named \(aiName).", category: "Core Identity", keywords: ["creator", "gursaab"])
     }
@@ -3424,13 +3424,13 @@ public struct ArchivedChatsListView: View {
                             Text(session.title)
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundColor(colorScheme == .dark ? GAITheme.textDark : GAITheme.textLight)
-                            Text("\(session.messages.count) messages · \(session.modelUsed)")
+                            Text("\(session.messages.count) messages")
                                 .font(.system(size: 11))
                                 .foregroundColor(GAITheme.mutedDark)
                         }
                         Spacer()
                         Button("Unarchive") {
-                            chatStore.toggleArchive(sessionId: session.id)
+                            chatStore.toggleArchive(id: session.id)
                         }
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(GAITheme.emerald)
