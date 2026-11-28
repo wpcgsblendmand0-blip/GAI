@@ -23,6 +23,7 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: gai.swift
+      - path: GAI/Info.plist
       - path: GAI/Assets.xcassets
       - path: GAI/GAI.png
     settings:

@@ -48,11 +48,12 @@ jobs:
 
       - name: Build Application for iOS Device (Unsigned)
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          set +e
           set -x
           xcodebuild build \
             -project GAI.xcodeproj \
-            -target GAI \
+            -scheme GAI \
             -configuration Release \
             -destination "generic/platform=iOS" \
             -derivedDataPath derived_data \
@@ -66,7 +67,16 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
             GCC_TREAT_WARNINGS_AS_ERRORS=NO \
-            SWIFT_SUPPRESS_WARNINGS=YES
+            SWIFT_SUPPRESS_WARNINGS=YES \
+            2>&1 | tee build.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          set -e
+          exit $EXIT_CODE
+
+      - name: Show Build Log Tail on Failure
+        if: failure()
+        run: |
+          tail -n 200 build.log || true
 
       - name: Package Unsigned IPA
         run: |
