@@ -3679,9 +3679,6 @@ public struct SettingsSheetView: View {
         }
     }
 }
-        }
-    }
-}
 
 // MARK: - =====================================================================
 // MARK: 25. KOKORO VOICE MODELS PREVIEW SHEET
