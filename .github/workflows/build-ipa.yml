@@ -46,15 +46,18 @@ jobs:
           set -euo pipefail
           xcodebuild -project GAI.xcodeproj -list
 
-      - name: Archive Application for iOS Device (Unsigned)
+      - name: Build Application for iOS Device (Unsigned)
         run: |
-          set -euo pipefail
+          set +e
           set -x
-          xcodebuild -scheme GAI \
+          xcodebuild build \
+            -project GAI.xcodeproj \
+            -scheme GAI \
             -configuration Release \
-            -sdk iphoneos \
-            -archivePath GAI.xcarchive \
-            archive \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath derived_data \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -63,14 +66,23 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
             GCC_TREAT_WARNINGS_AS_ERRORS=NO \
-            SWIFT_SUPPRESS_WARNINGS=YES
+            SWIFT_SUPPRESS_WARNINGS=YES \
+            2>&1 | tee build.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          if [ $EXIT_CODE -ne 0 ]; then
+            echo "::group::Swift build errors"
+            grep -E "error:|warning:.*treated as error" build.log | head -n 30
+            echo "::endgroup::"
+            echo "::error::xcodebuild failed with exit code $EXIT_CODE"
+          fi
+          exit $EXIT_CODE
 
-      - name: Package IPA from Archive
+      - name: Package Unsigned IPA
         run: |
           set -euo pipefail
-          APP_PATH=$(find GAI.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
+          APP_PATH=$(find derived_data/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
           if [ -z "$APP_PATH" ]; then
-            echo "::error::No .app bundle found in archive"
+            echo "::error::No .app bundle found in Release-iphoneos"
             exit 1
           fi
           echo "Found app at: $APP_PATH"
