@@ -71,7 +71,9 @@ jobs:
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::group::Swift build errors"
-            grep -E "error:|warning:.*treated as error" build.log | head -n 30
+            grep -i "error" build.log | head -n 30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
             echo "::endgroup::"
             echo "::error::xcodebuild failed with exit code $EXIT_CODE"
           fi
