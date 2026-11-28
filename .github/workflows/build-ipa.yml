@@ -54,6 +54,7 @@ jobs:
             -project GAI.xcodeproj \
             -scheme GAI \
             -configuration Release \
+            -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -derivedDataPath derived_data \
             -skipPackagePluginValidation \
