@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Foundation
+import Darwin
 import Combine
 import AVFoundation
 import Speech

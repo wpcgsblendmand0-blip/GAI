@@ -3,7 +3,7 @@ options:
   bundleIdPrefix: com.gakidzzz
   deploymentTarget:
     iOS: "17.0"
-  xcodeVersion: "16.0"
+  createIntermediateGroups: YES
 
 settings:
   base:
@@ -22,7 +22,6 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: gai.swift
-      - path: GAI/Info.plist
       - path: GAI/Assets.xcassets
       - path: GAI/GAI.png
     settings:
