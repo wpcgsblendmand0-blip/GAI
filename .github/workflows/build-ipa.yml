@@ -41,13 +41,18 @@ jobs:
           echo "Generated project:"
           ls -la GAI.xcodeproj
 
+      - name: List Available Targets and Schemes
+        run: |
+          set -euo pipefail
+          xcodebuild -project GAI.xcodeproj -list
+
       - name: Build Application for iOS Device (Unsigned)
         run: |
           set -euo pipefail
           set -x
           xcodebuild build \
             -project GAI.xcodeproj \
-            -scheme GAI \
+            -target GAI \
             -configuration Release \
             -destination "generic/platform=iOS" \
             -derivedDataPath derived_data \
@@ -60,7 +65,8 @@ jobs:
             PROVISIONING_PROFILE="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
-            GCC_TREAT_WARNINGS_AS_ERRORS=NO
+            GCC_TREAT_WARNINGS_AS_ERRORS=NO \
+            SWIFT_SUPPRESS_WARNINGS=YES
 
       - name: Package Unsigned IPA
         run: |
