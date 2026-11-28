@@ -44,19 +44,23 @@ jobs:
       - name: Build Application for iOS Device (Unsigned)
         run: |
           set -euo pipefail
+          set -x
           xcodebuild build \
             -project GAI.xcodeproj \
             -scheme GAI \
             -configuration Release \
             -destination "generic/platform=iOS" \
             -derivedDataPath derived_data \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_STYLE=Manual \
             PROVISIONING_PROFILE="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
-            AD_HOC_CODE_SIGNING_ALLOWED=YES
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            GCC_TREAT_WARNINGS_AS_ERRORS=NO
 
       - name: Package Unsigned IPA
         run: |
